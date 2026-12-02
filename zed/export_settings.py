@@ -8,7 +8,7 @@ from apply_settings import decode_settings, jsonc_to_json, read_existing, write_
 
 # Exclude these top-level keys from the Git-tracked settings.
 LOCAL_ONLY_KEYS = {
-    "agent",
+    # "agent",
     "collaboration_panel",
     "context_servers",
     "ssh_connections",

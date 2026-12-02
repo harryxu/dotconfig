@@ -1,5 +1,13 @@
 {
   // Shared preferences applied by install.sh.
+  "agent": {
+    "dock": "right",
+    "threads_sidebar": {
+      "position": "right"
+    },
+    "favorite_models": [],
+    "model_parameters": []
+  },
   "project_panel": {
     "dock": "left"
   },
