@@ -1,4 +1,4 @@
-default_install_hook_types = ["post-commit"]
+default_install_hook_types = ["post-commit", "post-merge"]
 
 [[repos]]
 repo = "local"
@@ -9,6 +9,16 @@ name = "Export shared Zed settings"
 entry = "bash scripts/zed-post-commit.sh --commit"
 language = "system"
 stages = ["post-commit"]
+always_run = true
+pass_filenames = false
+verbose = true
+
+[[repos.hooks]]
+id = "zed-settings-apply"
+name = "Apply shared Zed settings"
+entry = "bash scripts/zed-post-merge.sh"
+language = "system"
+stages = ["post-merge"]
 always_run = true
 pass_filenames = false
 verbose = true
