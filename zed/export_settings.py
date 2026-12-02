@@ -11,9 +11,6 @@ LOCAL_ONLY_KEYS = {
     "agent",
     "collaboration_panel",
     "context_servers",
-    "git_panel",
-    "outline_panel",
-    "project_panel",
     "ssh_connections",
 }
 
