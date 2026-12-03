@@ -25,16 +25,26 @@ ensure_prek() {
     prek --version
 }
 
-setup_prek_hook() (
+setup_prek_hooks() (
     export PATH="$HOME/.local/bin:$PATH"
     ensure_prek
     cd "$HOME/.config"
-    launcher=$(printf 'bash scripts/zed-post-commit.sh %q' "$(command -v prek)")
-    hook=$(git rev-parse --git-path hooks/post-commit)
-    install_args=(--hook-type post-commit --hook-command "$launcher")
+    prek_path=$(printf '%q' "$(command -v prek)")
+    # post-commit goes through a launcher that stages the exported Zed settings first.
+    setup_prek_hook post-commit dotconfig-prek "bash scripts/zed-post-commit.sh $prek_path"
+    setup_prek_hook post-merge dotconfig-prek-post-merge "$prek_path"
+)
+
+# Usage: setup_prek_hook <hook-type> <registered-hook-name> <launcher>
+setup_prek_hook() (
+    hook_type=$1
+    hook_name=$2
+    launcher=$3
+    hook=$(git rev-parse --git-path "hooks/$hook_type")
+    install_args=(--hook-type "$hook_type" --hook-command "$launcher")
     hooks_path_setting=$(git config --show-scope --get core.hooksPath || true)
-    registered_hook_command='"$(git rev-parse --path-format=absolute --git-common-dir)/dotconfig-prek/hooks/post-commit"'
-    current_command=$(git config --local --get hook.dotconfig-prek.command || true)
+    registered_hook_command="\"\$(git rev-parse --path-format=absolute --git-common-dir)/dotconfig-prek/hooks/$hook_type\""
+    current_command=$(git config --local --get "hook.$hook_name.command" || true)
 
     case "$hooks_path_setting" in
         ''|local$'\t'*|worktree$'\t'*) use_registered_hook=false ;;
@@ -46,24 +56,24 @@ setup_prek_hook() (
             exit 1
         fi
         hook_git_dir="$(git rev-parse --path-format=absolute --git-common-dir)/dotconfig-prek"
-        hook="$hook_git_dir/hooks/post-commit"
+        hook="$hook_git_dir/hooks/$hook_type"
         install_args+=(--git-dir "$hook_git_dir")
         use_registered_hook=true
     fi
 
     if [ ! -x "$hook" ] || ! grep -Fq -- "exec $launcher hook-impl " "$hook"; then
         prek install "${install_args[@]}"
-        echo "Installed the prek post-commit hook."
+        echo "Installed the prek $hook_type hook."
     else
-        echo "The prek post-commit hook is already installed."
+        echo "The prek $hook_type hook is already installed."
     fi
 
     if [ "$use_registered_hook" = true ]; then
         if [ "$current_command" != "$registered_hook_command" ]; then
-            git config --local hook.dotconfig-prek.command "$registered_hook_command"
+            git config --local "hook.$hook_name.command" "$registered_hook_command"
         fi
-        if [ "$(git config --local --get hook.dotconfig-prek.event || true)" != post-commit ]; then
-            git config --local hook.dotconfig-prek.event post-commit
+        if [ "$(git config --local --get "hook.$hook_name.event" || true)" != "$hook_type" ]; then
+            git config --local "hook.$hook_name.event" "$hook_type"
         fi
     fi
 )
@@ -79,6 +89,11 @@ apply_zed_settings() {
 
 if [ "${1:-}" = "--zed-settings" ]; then
     apply_zed_settings
+    exit
+fi
+
+if [ "${1:-}" = "--git-hooks" ]; then
+    setup_prek_hooks
     exit
 fi
 
@@ -135,9 +150,9 @@ fi
 
 apply_zed_settings
 
-# ---- Install prek and Set Up the Git Hook ----
+# ---- Install prek and Set Up the Git Hooks ----
 
-setup_prek_hook
+setup_prek_hooks
 
 # ---- Enable Fish Shell ----
 
