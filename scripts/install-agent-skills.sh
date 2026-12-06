@@ -2,11 +2,10 @@
 # Global installs for the current user on Codex and Antigravity by default:
 #   - Humanizer writing skill (https://github.com/blader/humanizer).
 #   - Matt Pocock's engineering and productivity skills (https://github.com/mattpocock/skills).
-#   - Addy Osmani's software engineering skills (https://github.com/addyosmani/agent-skills).
 #   - RTK command output filter (https://github.com/rtk-ai/rtk), installed if needed
 #     and configured for the selected agents.
-# The Matt Pocock and Addy Osmani collections use native plugins where supported.
-# The Skills CLI fallback installs every skill it discovers in each collection.
+# The Matt Pocock collection uses native plugins where supported.
+# The Skills CLI fallback installs every skill it discovers in the collection.
 
 set -euo pipefail
 
@@ -14,8 +13,8 @@ usage() {
   cat <<'EOF'
 Usage: install-agent-skills.sh [--agent all|codex|antigravity] [--dry-run]
 
-Install Humanizer, Matt Pocock's skills, Addy Osmani's agent skills, and
-RTK for the current user. The default target is both agents.
+Install Humanizer, Matt Pocock's skills, and RTK for the current user.
+The default target is both agents.
 
 Requires Git and Node.js 22.20+ with npx. Native plugins are used when the
 corresponding agent CLI supports them. Re-running may replace skill copies.
@@ -137,10 +136,8 @@ if [[ $agent == all || $agent == codex ]]; then
   install_skills blader/humanizer codex humanizer
   if has_plugin_cli codex plugin add --help; then
     install_codex_plugin mattpocock/skills mattpocock-skills@mattpocock
-    install_codex_plugin addyosmani/agent-skills agent-skills@agent-skills
   else
     install_skills mattpocock/skills codex
-    install_skills addyosmani/agent-skills codex
   fi
 fi
 
@@ -149,10 +146,8 @@ if [[ $agent == all || $agent == antigravity ]]; then
   install_skills blader/humanizer antigravity humanizer
   if has_plugin_cli agy plugin help; then
     install_mattpocock_antigravity
-    run agy plugin install https://github.com/addyosmani/agent-skills.git
   else
     install_skills mattpocock/skills antigravity
-    install_skills addyosmani/agent-skills antigravity
   fi
 fi
 
