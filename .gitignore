@@ -81,4 +81,7 @@ tmux/plugins
 !rime/
 !rime/*
 
+!rex/
+!rex/*
+
 *~
